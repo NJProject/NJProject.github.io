@@ -334,7 +334,7 @@ if (root) {
           date: data.date,
           time: typeof data.time === "string" ? data.time : "",
           durationHours: Number(data.durationHours) || 0,
-          durationMinutes: Number(data.durationMinutes) || 0
+          durationMinutes: Number(data.durationMinutes) || 0,
           participants: Array.isArray(data.participants)
             ? data.participants
             : []
