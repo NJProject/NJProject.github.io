@@ -507,21 +507,66 @@ function renderActivities() {
   }).join("");
 }
 
+function renderParticipantCosts() {
+  const container = $("participantCostsList");
+
+  container.innerHTML = PARTICIPANTS.map(name => {
+    let total = 0;
+    let activityCount = 0;
+    let unknownCount = 0;
+
+    ACTIVITIES.forEach(activity => {
+      const selected = counts[activity.id]?.participants || [];
+
+      if (!selected.includes(name)) return;
+
+      const hasPrice =
+        typeof activity.yen === "number" ||
+        typeof activity.euro === "number";
+
+      if (!hasPrice) {
+        unknownCount++;
+        return;
+      }
+
+      total += getPrice(activity);
+      activityCount++;
+    });
+
+    return `
+      <div class="participant-cost-row">
+        <div class="participant-cost-info">
+          <strong>${escapeHTML(name)}</strong>
+          <span>
+            ${activityCount} activité${activityCount > 1 ? "s" : ""}
+          </span>
+          ${unknownCount > 0 ? `
+            <small>
+              + ${unknownCount} tarif${unknownCount > 1 ? "s" : ""} à confirmer
+            </small>
+          ` : ""}
+        </div>
+
+        <strong class="participant-cost-value">
+          ${euro(total)}
+        </strong>
+      </div>
+    `;
+  }).join("");
+}
 
 function renderTotals() {
   let groupTotal = 0;
-  let participantCost = 0;
 
   ACTIVITIES.forEach(activity => {
     const selected = counts[activity.id]?.participants || [];
     const price = getPrice(activity);
 
     groupTotal += price * selected.length;
-    participantCost += price;
   });
 
   $("totalPerPerson").textContent = euro(
-    participantCost / MAX_PARTICIPANTS
+    groupTotal / MAX_PARTICIPANTS
   );
 
   $("totalGroup").textContent = euro(groupTotal);
@@ -530,6 +575,7 @@ function renderTotals() {
 function render() {
   renderFilters();
   renderActivities();
+  renderParticipantCosts();
   renderTotals();
 }
 
