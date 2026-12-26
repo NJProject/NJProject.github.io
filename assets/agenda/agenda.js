@@ -114,6 +114,42 @@ if (root) {
     );
   }
 
+  function formatEndTime(activity) {
+    if (!activity.time) return "";
+  
+    const duration =
+      activity.durationHours * 60 + activity.durationMinutes;
+  
+    if (duration <= 0) return "";
+  
+    const [hours, minutes] = activity.time.split(":").map(Number);
+  
+    if (
+      !Number.isInteger(hours) ||
+      !Number.isInteger(minutes) ||
+      hours < 0 ||
+      hours > 23 ||
+      minutes < 0 ||
+      minutes > 59
+    ) {
+      return "";
+    }
+  
+    const totalMinutes = hours * 60 + minutes + duration;
+  
+    const endHours = Math.floor((totalMinutes % 1440) / 60);
+    const endMinutes = totalMinutes % 60;
+    const nextDay = Math.floor(totalMinutes / 1440);
+  
+    const formattedTime =
+      `${String(endHours).padStart(2, "0")}:` +
+      `${String(endMinutes).padStart(2, "0")}`;
+  
+    return nextDay > 0
+      ? `${formattedTime} (+${nextDay} jour${nextDay > 1 ? "s" : ""})`
+      : formattedTime;
+  }
+
   function getDayActivities() {
     return confirmedActivities
       .filter(activity => activity.date === selectedDate)
@@ -212,16 +248,27 @@ if (root) {
               <div class="ta-events">
                 ${dayActivities.map(activity => `
                   <article class="ta-event type-activity">
-                    <div class="ta-time">
-                      <strong>
-                        ${activity.time
-                          ? escapeHTML(activity.time)
-                          : "— —"}
-                      </strong>
-                      <span>
-                        ${activity.time ? "Début" : "Horaire à définir"}
-                      </span>
-                    </div>
+<div class="ta-time">
+  <strong>
+    ${activity.time
+      ? escapeHTML(activity.time)
+      : "— —"}
+  </strong>
+
+  <span>
+    ${activity.time ? "Heure de début" : "Horaire à définir"}
+  </span>
+
+  ${
+    formatEndTime(activity)
+      ? `
+        <span class="ta-end-time">
+          Fin : ${escapeHTML(formatEndTime(activity))}
+        </span>
+      `
+      : ""
+  }
+</div>
 
                     <div class="ta-event-card">
                       <span class="ta-event-meta">
