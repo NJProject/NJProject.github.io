@@ -1200,6 +1200,126 @@ footer a{color:var(--muted);}
   color:#6f6a61;
 }
 
+
+/* Planning des activités confirmées */
+
+.activity-calendar-panel {
+  background: var(--card, #fff);
+  border: 1px solid var(--border, #ddd);
+  border-radius: 14px;
+  padding: 18px;
+  margin-top: 20px;
+}
+
+.activity-calendar-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.activity-calendar-nav h3 {
+  text-transform: capitalize;
+  margin: 0;
+}
+
+.activity-calendar-nav button {
+  border: 1px solid var(--border, #ddd);
+  border-radius: 8px;
+  padding: 8px 13px;
+  background: var(--card, #fff);
+  color: inherit;
+  cursor: pointer;
+}
+
+.activity-calendar-weekdays,
+.activity-calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.activity-calendar-weekdays {
+  margin-bottom: 7px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.activity-calendar-day {
+  min-height: 65px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 5px;
+  padding: 8px 3px;
+  border: 1px solid var(--border, #ddd);
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.activity-calendar-day.empty {
+  border-color: transparent;
+  cursor: default;
+}
+
+.activity-calendar-day.has-events {
+  background: rgba(63, 122, 92, .12);
+  border-color: #3F7A5C;
+  font-weight: 700;
+}
+
+.activity-calendar-day.selected {
+  outline: 2px solid var(--accent, #B23A2E);
+  outline-offset: 1px;
+}
+
+.activity-calendar-day small {
+  font-size: 10px;
+  text-align: center;
+}
+
+.activity-calendar-detail {
+  margin-top: 20px;
+  padding-top: 15px;
+  border-top: 1px solid var(--border, #ddd);
+}
+
+.activity-calendar-event {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px;
+  margin-top: 10px;
+  border-left: 3px solid #3F7A5C;
+  border-radius: 5px;
+  background: rgba(63, 122, 92, .08);
+}
+
+.activity-calendar-event span {
+  font-size: 12px;
+  opacity: .8;
+}
+
+@media (max-width: 500px) {
+  .activity-calendar-panel {
+    padding: 10px;
+  }
+
+  .activity-calendar-day {
+    min-height: 53px;
+    font-size: 12px;
+  }
+
+  .activity-calendar-day small {
+    font-size: 8px;
+  }
+}
+
 /* ================= RESPONSIVE ================= */
 @media (max-width:620px){
   .timeline-return{margin-left:82px;}

@@ -304,7 +304,9 @@ function listenToActivityDocuments() {
           participants: Array.isArray(data.participants)
             ? data.participants
             : [],
-          reserved: data.reserved === true
+          reserved: data.reserved === true,
+          date: typeof data.date === "string" ? data.date : "",
+          time: typeof data.time === "string" ? data.time : ""
         };
       });
 
@@ -378,6 +380,32 @@ async function toggleReservation(activityId) {
   } catch (error) {
     console.error("Erreur de réservation :", error);
     setStatus("Impossible de modifier la réservation : " + error.message, "error");
+  }
+}
+
+async function updateActivitySchedule(activityId, field, value) {
+  if (!ACTIVITIES.some(activity => activity.id === activityId)) return;
+
+  if (!["date", "time"].includes(field)) return;
+
+  const ref = doc(db, COLLECTION_NAME, activityId);
+
+  try {
+    await runTransaction(db, async transaction => {
+      const snapshot = await transaction.get(ref);
+
+      if (!snapshot.exists()) {
+        throw new Error("Activité non initialisée.");
+      }
+
+      transaction.update(ref, {
+        [field]: value,
+        updatedAt: serverTimestamp()
+      });
+    });
+  } catch (error) {
+    console.error("Erreur de planning :", error);
+    setStatus("Impossible d'enregistrer la date : " + error.message, "error");
   }
 }
 
@@ -473,6 +501,26 @@ function renderActivities() {
     <strong>${hasPrice ? euro(total) : "Non disponible"}</strong>
   </div>
 </div>
+
+            <div class="activity-schedule">
+              <label>
+                <span>Date prévue</span>
+                <input
+                  type="date"
+                  data-schedule-date="${activity.id}"
+                  value="${counts[activity.id]?.date || ""}"
+                >
+              </label>
+
+              <label>
+                <span>Heure prévue</span>
+                <input
+                  type="time"
+                  data-schedule-time="${activity.id}"
+                  value="${counts[activity.id]?.time || ""}"
+                >
+              </label>
+            </div>
 
             <div class="reservation-section">
               <label class="reservation-option">
@@ -604,6 +652,28 @@ document.addEventListener("change", event => {
     toggleParticipant(
       participant.dataset.activity,
       participant.dataset.participant
+    );
+    return;
+  }
+
+  const scheduleDate = event.target.closest("[data-schedule-date]");
+
+  if (scheduleDate) {
+    updateActivitySchedule(
+      scheduleDate.dataset.scheduleDate,
+      "date",
+      scheduleDate.value
+    );
+    return;
+  }
+
+  const scheduleTime = event.target.closest("[data-schedule-time]");
+
+  if (scheduleTime) {
+    updateActivitySchedule(
+      scheduleTime.dataset.scheduleTime,
+      "time",
+      scheduleTime.value
     );
     return;
   }
