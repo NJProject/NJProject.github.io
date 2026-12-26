@@ -306,7 +306,9 @@ function listenToActivityDocuments() {
             : [],
           reserved: data.reserved === true,
           date: typeof data.date === "string" ? data.date : "",
-          time: typeof data.time === "string" ? data.time : ""
+          time: typeof data.time === "string" ? data.time : "",
+          durationHours: Number(data.durationHours) || 0,
+          durationMinutes: Number(data.durationMinutes) || 0
         };
       });
 
@@ -386,7 +388,14 @@ async function toggleReservation(activityId) {
 async function updateActivitySchedule(activityId, field, value) {
   if (!ACTIVITIES.some(activity => activity.id === activityId)) return;
 
-  if (!["date", "time"].includes(field)) return;
+  if (!["date", "time", "durationHours", "durationMinutes"].includes(field)) return;
+
+if (field === "durationHours" || field === "durationMinutes") {
+  value = Math.max(0, Math.min(
+    field === "durationHours" ? 24 : 59,
+    Number(value) || 0
+  ));
+}
 
   const ref = doc(db, COLLECTION_NAME, activityId);
 
@@ -503,14 +512,50 @@ function renderActivities() {
 </div>
 
             <div class="activity-schedule">
-              <label>
-                <span>Date prévue</span>
-                <input
-                  type="date"
-                  data-schedule-date="${activity.id}"
-                  value="${counts[activity.id]?.date || ""}"
-                >
-              </label>
+  <label>
+    <span>Date prévue</span>
+    <input
+      type="date"
+      data-schedule-date="${activity.id}"
+      value="${counts[activity.id]?.date || ""}"
+    >
+  </label>
+
+  <label>
+    <span>Heure prévue</span>
+    <input
+      type="time"
+      data-schedule-time="${activity.id}"
+      value="${counts[activity.id]?.time || ""}"
+    >
+  </label>
+
+  <label>
+    <span>Durée – heures</span>
+    <input
+      type="number"
+      min="0"
+      max="24"
+      step="1"
+      placeholder="0"
+      data-duration-hours="${activity.id}"
+      value="${counts[activity.id]?.durationHours || 0}"
+    >
+  </label>
+
+  <label>
+    <span>Durée – minutes</span>
+    <input
+      type="number"
+      min="0"
+      max="59"
+      step="5"
+      placeholder="0"
+      data-duration-minutes="${activity.id}"
+      value="${counts[activity.id]?.durationMinutes || 0}"
+    >
+  </label>
+</div>
 
               <label>
                 <span>Heure prévue</span>
@@ -677,6 +722,28 @@ document.addEventListener("change", event => {
     );
     return;
   }
+
+  const durationHours = event.target.closest("[data-duration-hours]");
+
+if (durationHours) {
+  updateActivitySchedule(
+    durationHours.dataset.durationHours,
+    "durationHours",
+    durationHours.value
+  );
+  return;
+}
+
+const durationMinutes = event.target.closest("[data-duration-minutes]");
+
+if (durationMinutes) {
+  updateActivitySchedule(
+    durationMinutes.dataset.durationMinutes,
+    "durationMinutes",
+    durationMinutes.value
+  );
+  return;
+}
 
   const reservation = event.target.closest("[data-reservation]");
 

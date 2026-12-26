@@ -665,6 +665,29 @@
   color: white;
 }
 
+.activity-schedule {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.activity-schedule label {
+  min-width: 0;
+}
+
+.activity-schedule input[type="number"] {
+  appearance: textfield;
+}
+
+.activity-schedule input[type="number"]::-webkit-inner-spin-button,
+.activity-schedule input[type="number"]::-webkit-outer-spin-button {
+  opacity: 1;
+}
+
+@media (max-width: 420px) {
+  .activity-schedule {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 420px) {
   .activity-schedule {
     grid-template-columns: 1fr;

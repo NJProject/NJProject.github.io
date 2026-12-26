@@ -232,11 +232,27 @@ if (root) {
                       <strong>${escapeHTML(activity.name)}</strong>
 
                       <p>
-                        ${activity.participants.length}/6 participants :
-                        ${activity.participants.length
-                          ? escapeHTML(activity.participants.join(", "))
-                          : "aucun participant renseigné"}
-                      </p>
+  Durée :
+  ${
+    activity.durationHours || activity.durationMinutes
+      ? [
+          activity.durationHours
+            ? `${activity.durationHours} h`
+            : "",
+          activity.durationMinutes
+            ? `${activity.durationMinutes} min`
+            : ""
+        ].filter(Boolean).join(" ")
+      : "Non renseignée"
+  }
+</p>
+
+<p>
+  ${activity.participants.length}/6 participants :
+  ${activity.participants.length
+    ? escapeHTML(activity.participants.join(", "))
+    : "aucun participant renseigné"}
+</p>
                     </div>
                   </article>
                 `).join("")}
@@ -317,6 +333,8 @@ if (root) {
           city: activity.city,
           date: data.date,
           time: typeof data.time === "string" ? data.time : "",
+          durationHours: Number(data.durationHours) || 0,
+          durationMinutes: Number(data.durationMinutes) || 0
           participants: Array.isArray(data.participants)
             ? data.participants
             : []
