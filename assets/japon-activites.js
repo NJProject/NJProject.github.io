@@ -511,7 +511,8 @@ function renderActivities() {
   </div>
 </div>
 
-            <div class="activity-schedule">
+            
+<div class="activity-schedule">
   <label>
     <span>Date prévue</span>
     <input
@@ -522,7 +523,7 @@ function renderActivities() {
   </label>
 
   <label>
-    <span>Heure prévue</span>
+    <span>Heure de début</span>
     <input
       type="time"
       data-schedule-time="${activity.id}"
@@ -557,15 +558,6 @@ function renderActivities() {
   </label>
 </div>
 
-              <label>
-                <span>Heure prévue</span>
-                <input
-                  type="time"
-                  data-schedule-time="${activity.id}"
-                  value="${counts[activity.id]?.time || ""}"
-                >
-              </label>
-            </div>
 
             <div class="reservation-section">
               <label class="reservation-option">
