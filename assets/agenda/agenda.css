@@ -384,6 +384,51 @@
     font-size: 12px;
     white-space: pre-wrap;
   }
+
+  .ta-confirmed-count {
+    flex-shrink: 0;
+    padding: 8px 12px;
+    border-radius: 20px;
+    background: var(--ta-soft);
+    color: var(--ta-text);
+    font-size: 12px;
+    font-weight: 700;
+  }
+  
+  .ta-source-note {
+    margin: 20px 0 0;
+    color: var(--ta-muted);
+    font-size: 11px;
+    text-align: right;
+  }
+  
+  .ta-source-note a {
+    color: var(--ta-accent);
+    font-weight: 700;
+  }
+  
+  .ta-event-card {
+    cursor: default;
+  }
+  
+  .ta-event-card:hover {
+    background: var(--ta-bg);
+  }
+  
+  @media (max-width: 600px) {
+    .ta-heading {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+  
+    .ta-confirmed-count {
+      align-self: flex-start;
+    }
+  
+    .ta-source-note {
+      text-align: left;
+    }
+  }
   
   @media (max-width: 760px) {
     .ta-layout {
