@@ -444,19 +444,19 @@ function renderActivities() {
             </div>
 
             <div class="reservation-section">
-              <label class="reservation-option">
-                <input
-                  type="checkbox"
-                  data-reservation="${activity.id}"
-                  ${reserved ? "checked" : ""}
-                >
-                <span>Réservation confirmée</span>
-              </label>
+  <label class="reservation-option">
+    <input
+      type="checkbox"
+      data-reservation="${activity.id}"
+      ${reserved ? "checked" : ""}
+    >
+    <span>Réservation confirmée</span>
+  </label>
 
-              <span class="reservation-status ${reserved ? "confirmed" : ""}">
-                ${reserved ? "✓ Réservation confirmée" : "À réserver"}
-              </span>
-            </div>
+  <span class="reservation-status ${reserved ? "confirmed" : ""}">
+    ${reserved ? "✓ Réservation confirmée" : "À réserver"}
+  </span>
+</div>
 
             ${activity.url ? `
               <div class="activity-bottom">

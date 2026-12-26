@@ -266,6 +266,209 @@
     line-height: 1.7;
     margin-top: 26px;
   }
+
+
+/* =========================================
+   CHECKLIST DES PARTICIPANTS
+========================================= */
+
+.participants-section {
+  margin-top: 17px;
+  padding-top: 14px;
+  border-top: 1px solid var(--bd);
+}
+
+.participants-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.participants-heading strong {
+  font-size: 13px;
+  color: var(--tx);
+}
+
+.participants-heading span {
+  color: var(--mu);
+  font-size: 12px;
+}
+
+.participants-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.participant-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 12px;
+  background: var(--card);
+  border: 1px solid var(--bd);
+  border-radius: 9px;
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--tx);
+  transition:
+      background .2s ease,
+      border-color .2s ease,
+      transform .2s ease;
+}
+
+.participant-option:hover {
+  border-color: var(--ac);
+}
+
+.participant-option:active {
+  transform: scale(.98);
+}
+
+.participant-option:has(input:checked) {
+  background: color-mix(in srgb, var(--ac) 9%, var(--card));
+  border-color: var(--ac);
+}
+
+/* =========================================
+ CASES À COCHER PERSONNALISÉES
+========================================= */
+
+.participant-option input,
+.reservation-option input {
+  appearance: none;
+  -webkit-appearance: none;
+
+  width: 19px;
+  height: 19px;
+  flex: 0 0 19px;
+
+  margin: 0;
+  border: 1.5px solid var(--bd);
+  border-radius: 5px;
+
+  background: var(--bg);
+  cursor: pointer;
+
+  display: grid;
+  place-content: center;
+
+  transition:
+      background .18s ease,
+      border-color .18s ease,
+      box-shadow .18s ease;
+}
+
+/* Coche */
+.participant-option input::before,
+.reservation-option input::before {
+  content: "";
+
+  width: 9px;
+  height: 5px;
+
+  border-left: 2px solid #fff;
+  border-bottom: 2px solid #fff;
+
+  transform: rotate(-45deg) scale(0);
+  transition: transform .15s ease;
+}
+
+/* État sélectionné */
+.participant-option input:checked,
+.reservation-option input:checked {
+  background: var(--ac);
+  border-color: var(--ac);
+}
+
+.participant-option input:checked::before,
+.reservation-option input:checked::before {
+  transform: rotate(-45deg) scale(1);
+}
+
+/* Focus clavier */
+.participant-option input:focus-visible,
+.reservation-option input:focus-visible {
+  outline: 2px solid var(--ac);
+  outline-offset: 3px;
+}
+
+/* =========================================
+ RÉSERVATION
+========================================= */
+
+.reservation-section {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+
+  margin-top: 15px;
+  padding-top: 14px;
+
+  border-top: 1px solid var(--bd);
+}
+
+.reservation-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  cursor: pointer;
+
+  color: var(--tx);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* =========================================
+ STATUT DE RÉSERVATION
+========================================= */
+
+.reservation-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+
+  padding: 5px 9px;
+
+  border-radius: 6px;
+
+  background: color-mix(in srgb, var(--wait) 12%, var(--card));
+  color: var(--wait);
+
+  font-size: 11px;
+  font-weight: 700;
+
+  transition:
+      background .2s ease,
+      color .2s ease;
+}
+
+/* Réservation confirmée */
+.reservation-status.confirmed {
+  background: color-mix(in srgb, var(--ok) 13%, var(--card));
+  color: var(--ok);
+}
+
+/* =========================================
+ RESPONSIVE
+========================================= */
+
+@media (max-width: 420px) {
+  .participants-grid {
+      grid-template-columns: 1fr;
+  }
+
+  .reservation-section {
+      align-items: flex-start;
+      flex-direction: column;
+  }
+}
+
   
   @media (max-width: 520px) {
     main {
