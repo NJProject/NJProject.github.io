@@ -225,6 +225,28 @@ function getPrice(activity) {
   return activity.euro || 0;
 }
 
+function getIndividualPriceText(activity) {
+  if (activity.yen !== undefined) {
+    if (activity.yen === 0) {
+      return "Réservation gratuite";
+    }
+
+    const yen = new Intl.NumberFormat("fr-FR").format(activity.yen);
+
+    return `¥${yen} · environ ${euro(activity.yen / EXCHANGE_RATE)} / personne`;
+  }
+
+  if (activity.euro !== undefined) {
+    const period = activity.eveningEuro !== undefined
+      ? (evening ? "Soirée" : "Journée")
+      : "";
+
+    return `${period ? period + " · " : ""}${euro(getPrice(activity))} / personne`;
+  }
+
+  return "Prix à définir";
+}
+
 function setStatus(message, type = "") {
   statusElement.textContent = message;
   statusElement.className = "status " + type;
@@ -389,8 +411,10 @@ function renderActivities() {
       ${cityActivities.map(activity => {
         const selected = counts[activity.id]?.participants || [];
         const reserved = counts[activity.id]?.reserved === true;
+        const hasPrice = activity.yen !== undefined || activity.euro !== undefined;
         const price = getPrice(activity);
         const total = price * selected.length;
+        const individualPrice = getIndividualPriceText(activity);
 
         return `
           <article class="activity-card">
@@ -438,25 +462,32 @@ function renderActivities() {
               </div>
             </div>
 
-            <div class="activity-total">
-              Coût estimé pour les participants :
-              <strong>${euro(total)}</strong>
-            </div>
+<div class="activity-price">
+  <div class="individual-price">
+    <span>Prix du billet individuel</span>
+    <strong>${individualPrice}</strong>
+  </div>
+
+  <div class="activity-total">
+    <span>Coût estimé pour ${selected.length} participant${selected.length > 1 ? "s" : ""}</span>
+    <strong>${hasPrice ? euro(total) : "Non disponible"}</strong>
+  </div>
+</div>
 
             <div class="reservation-section">
-  <label class="reservation-option">
-    <input
-      type="checkbox"
-      data-reservation="${activity.id}"
-      ${reserved ? "checked" : ""}
-    >
-    <span>Réservation confirmée</span>
-  </label>
+              <label class="reservation-option">
+                <input
+                type="checkbox"
+                data-reservation="${activity.id}"
+                ${reserved ? "checked" : ""}
+                >
+                <span>Réservation confirmée</span>
+              </label>
 
-  <span class="reservation-status ${reserved ? "confirmed" : ""}">
-    ${reserved ? "✓ Réservation confirmée" : "À réserver"}
-  </span>
-</div>
+              <span class="reservation-status ${reserved ? "confirmed" : ""}">
+                ${reserved ? "✓ Réservation confirmée" : "À réserver"}
+              </span>
+            </div>
 
             ${activity.url ? `
               <div class="activity-bottom">
