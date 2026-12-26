@@ -8,6 +8,7 @@ import { getLodgingLabel } from "./services/lodgings";
 import { downloadMultiDayPlanAsPdf } from "./utils/exportPlan";
 import PlanCard from "./components/PlanCard";
 import AdminPanel from "./components/AdminPanel";
+import Agenda from "./components/Agenda";
 
 function MultiActivityPicker({ activities, selectedIds, onChange }) {
   const [open, setOpen] = useState(false);
@@ -114,6 +115,7 @@ export default function App() {
   const [loading, setLoading] = useState(true);
   const [generating, setGenerating] = useState(false);
   const [error, setError] = useState("");
+  const [activeTab, setActiveTab] = useState("agenda");
   const admin = useMemo(() => {
     const ADMIN_PASSWORD = "japon2027"; // garde la même valeur que custom-pois.js
     const ADMIN_SESSION_KEY = "adminUnlocked";
@@ -282,19 +284,32 @@ export default function App() {
       <header className="hero">
         <a href="/" className="back">← Retour au guide</a>
         <p className="eyebrow">Japon 2027 · outil du groupe</p>
-        <h1>Organiser une journée</h1>
-        <p>
-          {multiDayConstraint?.dates?.length
-            ? `Programme sur ${multiDayConstraint.dates.length} jour(s) — les activités ne se répètent pas d'un jour à l'autre.`
-            : dateConstraint
-              ? "Un jour précis est fixé ci-dessous — les propositions détaillées portent uniquement sur celui-ci."
-              : "Par défaut, tous les jours du séjour dans la ville sont évalués et classés du meilleur au moins bon."}
-        </p>
+        <h1>Japon 2027 — Planning du voyage</h1>
+        <p>Retrouve le programme du séjour, organise les journées et construis les parcours du groupe.</p>
       </header>
+
+      <nav className="planner-tabs">
+  <button
+    className={activeTab === "agenda" ? "active" : ""}
+    onClick={() => setActiveTab("agenda")}
+  >
+    Agenda du voyage
+  </button>
+  <button
+    className={activeTab === "generator" ? "active" : ""}
+    onClick={() => setActiveTab("generator")}
+  >
+    Générateur de parcours
+  </button>
+</nav>
 
       <main>
         {error && <div className="error">{error}</div>}
-        {loading ? <p className="loading">Chargement des activités et des votes…</p> : (
+        {activeTab === "agenda" ? (
+  <Agenda activities={activities} />
+) : loading ? (
+  <p className="loading">Chargement des activités et des votes…</p>
+) : (
           <>
             <section className="panel">
               <div className="panel-head">
