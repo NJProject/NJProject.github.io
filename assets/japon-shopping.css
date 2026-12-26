@@ -490,52 +490,113 @@
 .participant-option {
   display: flex;
   align-items: center;
-  gap: 9px;
-  padding: 10px;
-  background: var(--bg);
+  gap: 10px;
+  padding: 11px 12px;
+  background: var(--card);
   border: 1px solid var(--bd);
   border-radius: 9px;
   cursor: pointer;
   font-size: 13px;
+  color: var(--tx);
+  transition: background .2s ease, border-color .2s ease;
+}
+
+.participant-option:hover {
+  border-color: var(--ac);
+}
+
+.participant-option:has(input:checked) {
+  background: color-mix(in srgb, var(--ac) 9%, var(--card));
+  border-color: var(--ac);
 }
 
 .participant-option input,
 .reservation-option input {
-  width: 17px;
-  height: 17px;
-  accent-color: var(--ac);
+  appearance: none;
+  -webkit-appearance: none;
+  width: 19px;
+  height: 19px;
+  flex: 0 0 19px;
+  margin: 0;
+  border: 1.5px solid var(--bd);
+  border-radius: 5px;
+  background: var(--bg);
   cursor: pointer;
-  flex-shrink: 0;
+  display: grid;
+  place-content: center;
+  transition: background .18s ease, border-color .18s ease;
+}
+
+.participant-option input::before,
+.reservation-option input::before {
+    content: "";
+    width: 9px;
+    height: 5px;
+    border-left: 2px solid white;
+    border-bottom: 2px solid white;
+    transform: rotate(-45deg) scale(0);
+    transition: transform .15s ease;
+}
+
+.participant-option input:checked,
+.reservation-option input:checked {
+    background: var(--ac);
+    border-color: var(--ac);
+}
+
+.participant-option input:checked::before,
+.reservation-option input:checked::before {
+    transform: rotate(-45deg) scale(1);
+}
+
+.participant-option input:focus-visible,
+.reservation-option input:focus-visible {
+    outline: 2px solid var(--ac);
+    outline-offset: 3px;
 }
 
 .reservation-section {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 10px;
   flex-wrap: wrap;
+  gap: 12px;
   margin-top: 15px;
-  padding-top: 13px;
+  padding-top: 14px;
   border-top: 1px solid var(--bd);
 }
 
 .reservation-option {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 10px;
   cursor: pointer;
+  color: var(--tx);
   font-size: 13px;
   font-weight: 600;
 }
 
 .reservation-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 9px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--wait) 12%, var(--card));
   color: var(--wait);
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 700;
 }
 
 .reservation-status.confirmed {
+  background: color-mix(in srgb, var(--ok) 13%, var(--card));
   color: var(--ok);
+}
+
+@media (max-width: 420px) {
+  .participants-grid {
+      grid-template-columns: 1fr;
+  }
 }
 
 /* Confirmation (tous écrans) */

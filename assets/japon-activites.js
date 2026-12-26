@@ -450,11 +450,11 @@ function renderActivities() {
                   data-reservation="${activity.id}"
                   ${reserved ? "checked" : ""}
                 >
-                <span>Réservation effectuée</span>
+                <span>Réservation confirmée</span>
               </label>
 
               <span class="reservation-status ${reserved ? "confirmed" : ""}">
-                ${reserved ? "✓ Réservée" : "En attente"}
+                ${reserved ? "✓ Réservation confirmée" : "À réserver"}
               </span>
             </div>
 
