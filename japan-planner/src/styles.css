@@ -770,6 +770,24 @@ input,select{border:1px solid #cfc8ba;border-radius:9px;padding:9px;background:#
   }
 }
 
+.hero-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  margin-bottom: 18px;
+}
+
+.hero-links a {
+  font-size: .9rem;
+  text-decoration: none;
+  transition: opacity .2s ease;
+}
+
+.hero-links a:hover {
+  opacity: 1;
+  text-decoration: underline;
+}
+
 @media(max-width:700px){
   main{width:min(100% - 20px,1100px);margin-top:14px}
   .hero{padding:24px 16px}

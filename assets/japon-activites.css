@@ -654,6 +654,17 @@
   font: inherit;
 }
 
+.planner-link {
+  border-color: var(--ac);
+  color: var(--ac);
+  font-weight: 700;
+}
+
+.planner-link:hover {
+  background: var(--ac);
+  color: white;
+}
+
 @media (max-width: 420px) {
   .activity-schedule {
     grid-template-columns: 1fr;

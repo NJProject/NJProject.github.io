@@ -281,12 +281,18 @@ export default function App() {
 
   return (
     <div className="app">
-      <header className="hero">
-        <a href="/" className="back">← Retour au guide</a>
-        <p className="eyebrow">Japon 2027 · outil du groupe</p>
-        <h1>Japon 2027 — Planning du voyage</h1>
-        <p>Retrouve le programme du séjour, organise les journées et construis les parcours du groupe.</p>
-      </header>
+<header className="hero">
+  <div className="hero-links">
+    <a href="/" className="back">← Retour au guide</a>
+    <a href="/japon-activites.html" className="back">
+      ← Activités à réserver
+    </a>
+  </div>
+
+  <p className="eyebrow">Japon 2027 · outil du groupe</p>
+  <h1>Japon 2027 — Planning du voyage</h1>
+  <p>Retrouve le programme du séjour, organise les journées et construis les parcours du groupe.</p>
+</header>
 
       <nav className="planner-tabs">
   <button
