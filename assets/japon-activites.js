@@ -12,6 +12,14 @@ import {
 
 const EXCHANGE_RATE = 173;
 const MAX_PARTICIPANTS = 6;
+const PARTICIPANTS = [
+  "Nicolas",
+  "Julianne",
+  "Théo",
+  "Maxence",
+  "Raphaël",
+  "Elian"
+];
 const COLLECTION_NAME = "activityParticipants";
 
 // Les valeurs initiales servent uniquement à créer les documents
@@ -233,9 +241,27 @@ async function initializeActivityDocuments() {
 
         if (!snapshot.exists()) {
           transaction.set(ref, {
-            participants: activity.initialParticipants,
+            participants: [],
+            reserved: false,
             updatedAt: serverTimestamp()
           });
+        } else {
+          const data = snapshot.data();
+
+          // Migration des anciens compteurs numériques
+          // vers la nouvelle liste de prénoms.
+          if (!Array.isArray(data.participants)) {
+            transaction.update(ref, {
+              participants: [],
+              reserved: false,
+              updatedAt: serverTimestamp()
+            });
+          } else if (typeof data.reserved !== "boolean") {
+            transaction.update(ref, {
+              reserved: false,
+              updatedAt: serverTimestamp()
+            });
+          }
         }
       });
     })
@@ -250,7 +276,14 @@ function listenToActivityDocuments() {
     activitiesRef,
     snapshot => {
       snapshot.forEach(document => {
-        counts[document.id] = document.data().participants;
+        const data = document.data();
+      
+        counts[document.id] = {
+          participants: Array.isArray(data.participants)
+            ? data.participants
+            : [],
+          reserved: data.reserved === true
+        };
       });
 
       render();
@@ -265,10 +298,9 @@ function listenToActivityDocuments() {
 
 // Modifie un compteur de manière transactionnelle.
 // Deux clics simultanés ne peuvent pas écraser la modification de l'autre.
-async function changeParticipants(activityId, variation) {
-  const activity = ACTIVITIES.find(item => item.id === activityId);
-
-  if (!activity || ![-1, 1].includes(variation)) return;
+async function toggleParticipant(activityId, name) {
+  if (!ACTIVITIES.some(activity => activity.id === activityId)) return;
+  if (!PARTICIPANTS.includes(name)) return;
 
   const ref = doc(db, COLLECTION_NAME, activityId);
 
@@ -277,24 +309,53 @@ async function changeParticipants(activityId, variation) {
       const snapshot = await transaction.get(ref);
 
       if (!snapshot.exists()) {
-        throw new Error("Compteur non initialisé.");
+        throw new Error("Activité non initialisée.");
       }
 
       const current = snapshot.data().participants;
-      const next = current + variation;
 
-      if (next < 0 || next > MAX_PARTICIPANTS) {
-        throw new Error("Limite de participants atteinte.");
+      if (!Array.isArray(current)) {
+        throw new Error("Format de participants invalide.");
       }
 
+      const updated = current.includes(name)
+        ? current.filter(participant => participant !== name)
+        : [...current, name];
+
       transaction.update(ref, {
-        participants: next,
+        participants: updated,
         updatedAt: serverTimestamp()
       });
     });
   } catch (error) {
-    console.error("Modification du compteur impossible :", error);
-    setStatus("Modification refusée : " + error.message, "error");
+    console.error("Erreur de modification :", error);
+    setStatus("Impossible de modifier la sélection : " + error.message, "error");
+  }
+}
+
+async function toggleReservation(activityId) {
+  if (!ACTIVITIES.some(activity => activity.id === activityId)) return;
+
+  const ref = doc(db, COLLECTION_NAME, activityId);
+
+  try {
+    await runTransaction(db, async transaction => {
+      const snapshot = await transaction.get(ref);
+
+      if (!snapshot.exists()) {
+        throw new Error("Activité non initialisée.");
+      }
+
+      const current = snapshot.data().reserved === true;
+
+      transaction.update(ref, {
+        reserved: !current,
+        updatedAt: serverTimestamp()
+      });
+    });
+  } catch (error) {
+    console.error("Erreur de réservation :", error);
+    setStatus("Impossible de modifier la réservation : " + error.message, "error");
   }
 }
 
@@ -308,6 +369,7 @@ function renderFilters() {
     >${escapeHTML(city)}</button>
   `).join("");
 }
+
 
 function renderActivities() {
   const visibleCities = CITIES.slice(1).filter(
@@ -325,14 +387,17 @@ function renderActivities() {
       <h2 class="city-heading">${escapeHTML(city)}</h2>
 
       ${cityActivities.map(activity => {
-        const participants = counts[activity.id] ?? 0;
+        const selected = counts[activity.id]?.participants || [];
+        const reserved = counts[activity.id]?.reserved === true;
         const price = getPrice(activity);
-        const total = price * participants;
+        const total = price * selected.length;
 
         return `
           <article class="activity-card">
+
             <div class="activity-status ${activity.pending ? "wait" : ""}">
-              ${activity.pending ? "⏳" : "✓"} ${escapeHTML(activity.status)}
+              ${activity.pending ? "⏳" : "✓"}
+              ${escapeHTML(activity.status)}
             </div>
 
             <h3>${escapeHTML(activity.name)}</h3>
@@ -352,37 +417,45 @@ function renderActivities() {
               </div>
             ` : ""}
 
-            <div class="activity-bottom">
-              <div class="price">
-                ${activity.yen === 0 ? "Gratuit" : euro(price)}
-                <small>/ personne</small>
+            <div class="participants-section">
+              <div class="participants-heading">
+                <strong>Qui est intéressé ?</strong>
+                <span>${selected.length}/6 participants</span>
               </div>
 
-              <div class="counter" aria-label="Nombre de participants">
-                <button
-                  type="button"
-                  data-id="${activity.id}"
-                  data-change="-1"
-                  aria-label="Retirer un participant"
-                  ${participants <= 0 ? "disabled" : ""}
-                >−</button>
-
-                <span class="counter-value">${participants}</span>
-                <span> / ${MAX_PARTICIPANTS}</span>
-
-                <button
-                  type="button"
-                  data-id="${activity.id}"
-                  data-change="1"
-                  aria-label="Ajouter un participant"
-                  ${participants >= MAX_PARTICIPANTS ? "disabled" : ""}
-                >+</button>
+              <div class="participants-grid">
+                ${PARTICIPANTS.map(name => `
+                  <label class="participant-option">
+                    <input
+                      type="checkbox"
+                      data-activity="${activity.id}"
+                      data-participant="${escapeHTML(name)}"
+                      ${selected.includes(name) ? "checked" : ""}
+                    >
+                    <span>${escapeHTML(name)}</span>
+                  </label>
+                `).join("")}
               </div>
             </div>
 
             <div class="activity-total">
               Coût estimé pour les participants :
               <strong>${euro(total)}</strong>
+            </div>
+
+            <div class="reservation-section">
+              <label class="reservation-option">
+                <input
+                  type="checkbox"
+                  data-reservation="${activity.id}"
+                  ${reserved ? "checked" : ""}
+                >
+                <span>Réservation effectuée</span>
+              </label>
+
+              <span class="reservation-status ${reserved ? "confirmed" : ""}">
+                ${reserved ? "✓ Réservée" : "En attente"}
+              </span>
             </div>
 
             ${activity.url ? `
@@ -395,6 +468,7 @@ function renderActivities() {
                 </a>
               </div>
             ` : ""}
+
           </article>
         `;
       }).join("")}
@@ -402,22 +476,23 @@ function renderActivities() {
   }).join("");
 }
 
+
 function renderTotals() {
-  const selected = ACTIVITIES.filter(
-    activity => (counts[activity.id] ?? 0) > 0
+  let groupTotal = 0;
+  let participantCost = 0;
+
+  ACTIVITIES.forEach(activity => {
+    const selected = counts[activity.id]?.participants || [];
+    const price = getPrice(activity);
+
+    groupTotal += price * selected.length;
+    participantCost += price;
+  });
+
+  $("totalPerPerson").textContent = euro(
+    participantCost / MAX_PARTICIPANTS
   );
 
-  const perPerson = selected.reduce(
-    (sum, activity) => sum + getPrice(activity), 0
-  );
-
-  const groupTotal = selected.reduce(
-    (sum, activity) =>
-      sum + getPrice(activity) * (counts[activity.id] ?? 0),
-    0
-  );
-
-  $("totalPerPerson").textContent = euro(perPerson);
   $("totalGroup").textContent = euro(groupTotal);
 }
 
@@ -442,16 +517,24 @@ document.addEventListener("click", event => {
   if (eveningButton) {
     evening = eveningButton.dataset.evening === "true";
     render();
+  }
+});
+
+document.addEventListener("change", event => {
+  const participant = event.target.closest("[data-participant]");
+
+  if (participant) {
+    toggleParticipant(
+      participant.dataset.activity,
+      participant.dataset.participant
+    );
     return;
   }
 
-  const counterButton = event.target.closest("[data-change]");
+  const reservation = event.target.closest("[data-reservation]");
 
-  if (counterButton && !counterButton.disabled) {
-    changeParticipants(
-      counterButton.dataset.id,
-      Number(counterButton.dataset.change)
-    );
+  if (reservation) {
+    toggleReservation(reservation.dataset.reservation);
   }
 });
 

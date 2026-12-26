@@ -457,6 +457,87 @@
 .acct input{width:100%;box-sizing:border-box}
 .acct-row button{min-width:130px}
 
+
+.participants-section {
+  margin-top: 17px;
+  padding-top: 14px;
+  border-top: 1px solid var(--bd);
+}
+
+.participants-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.participants-heading strong {
+  font-size: 13px;
+}
+
+.participants-heading span {
+  color: var(--mu);
+  font-size: 12px;
+}
+
+.participants-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.participant-option {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px;
+  background: var(--bg);
+  border: 1px solid var(--bd);
+  border-radius: 9px;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.participant-option input,
+.reservation-option input {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--ac);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.reservation-section {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 15px;
+  padding-top: 13px;
+  border-top: 1px solid var(--bd);
+}
+
+.reservation-option {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.reservation-status {
+  color: var(--wait);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.reservation-status.confirmed {
+  color: var(--ok);
+}
+
 /* Confirmation (tous écrans) */
 .ac-toast{
   position:fixed;right:12px;bottom:calc(64px + env(safe-area-inset-bottom,0px));z-index:40;
