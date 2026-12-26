@@ -12,6 +12,7 @@
 
   <link rel="icon" type="image/png" href="/favicon-96x96.png">
   <link rel="stylesheet" href="/assets/japon-activites.css">
+  <link rel="stylesheet" href="/assets/agenda/agenda.css">
 
   <script type="module" src="/assets/japon-activites.js"></script>
 </head>
@@ -33,8 +34,8 @@
     <div class="topbar">
       <a href="/index.html" class="back-home">← Retour à l'accueil</a>
     
-      <a href="/planner/" class="back-home planner-link">
-        Voir le planning →
+      <a href="#travel-agenda" class="back-home planner-link">
+        Voir le planning ↓
       </a>
     
       <button id="theme" class="theme-toggle" type="button"></button>
@@ -71,6 +72,12 @@
       Les compteurs indiquent le nombre de participants intéressés.
       Les modifications sont partagées entre tous les visiteurs.
     </p>
+
+    <section id="travel-agenda" class="travel-agenda">
+      <div id="travelAgendaRoot"></div>
+    </section>
   </main>
+  <script type="module" src="/assets/agenda/agenda.js"></script>
+  <script type="module" src="/assets/japon-activites.js"></script>
 </body>
 </html>
