@@ -221,42 +221,6 @@
   text-transform: capitalize;
 }
 
-.ta-back-today {
-  margin-top: 5px;
-  padding: 3px 0;
-  border: 0;
-  background: transparent;
-  color: var(--ta-accent);
-  font-size: 11px;
-  font-weight: 700;
-}
-
-/* Filtre ville */
-
-.ta-city-filter {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 18px;
-}
-
-.ta-city-filter label {
-  color: var(--ta-muted);
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.ta-city-filter select {
-  min-width: 150px;
-  padding: 9px 30px 9px 11px;
-  border: 1px solid var(--ta-border);
-  border-radius: 8px;
-  background: var(--ta-bg);
-  color: var(--ta-text);
-  font-size: 12px;
-}
-
 /* Résumé de journée */
 
 .ta-summary {
@@ -611,5 +575,171 @@
 
   .ta-time strong {
     font-size: 14px;
+  }
+}
+
+
+/* =========================================
+   INTÉGRATION À L'INDEX DU GUIDE JAPON
+========================================= */
+
+.agenda-section {
+  margin-bottom: 52px;
+}
+
+.travel-agenda {
+  --ta-bg: var(--card, #fff);
+  --ta-text: var(--ink, #1B2A41);
+  --ta-muted: var(--muted, #5B6472);
+  --ta-border: var(--line, #DCD6C6);
+  --ta-accent: var(--seal, #B23A2E);
+  --ta-blue: var(--indigo, #2F4B7C);
+  --ta-soft: var(--indigo-tint, #E8EDF5);
+  --ta-green: var(--green, #3F7A5C);
+
+  margin: 0;
+  padding: clamp(16px, 2.5vw, 26px);
+  border: 1px solid var(--ta-border);
+  border-radius: 10px;
+  background: var(--ta-bg);
+  box-shadow: none;
+}
+
+.ta-heading {
+  align-items: center;
+  margin-bottom: 22px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid var(--ta-border);
+}
+
+.ta-eyebrow {
+  color: var(--ta-accent);
+  letter-spacing: 1.5px;
+}
+
+.ta-period {
+  margin: 0;
+  color: var(--ta-muted);
+  font-size: 13px;
+}
+
+.ta-confirmed-count {
+  background: var(--ta-soft);
+  border: 1px solid var(--ta-border);
+  border-radius: 8px;
+}
+
+.ta-date {
+  border-radius: 7px;
+  background: var(--paper, #FAF7F0);
+}
+
+.ta-date.active {
+  background: var(--ta-blue);
+  border-color: var(--ta-blue);
+}
+
+.ta-stat {
+  background: var(--paper, #FAF7F0);
+  border-color: var(--ta-border);
+  border-radius: 8px;
+}
+
+.ta-event-card {
+  border-radius: 8px;
+  box-shadow: none;
+}
+
+.ta-event-card h4 {
+  font-family: Georgia, "Iowan Old Style", serif;
+  color: var(--ta-text);
+}
+
+.ta-source-note {
+  text-align: left;
+}
+
+@media (max-width: 600px) {
+  .travel-agenda {
+    padding: 14px;
+  }
+}
+
+
+/* =========================================
+   CORRECTION DES DIMENSIONS DE L'AGENDA
+   Neutralise les styles globaux de l'index
+========================================= */
+
+/* Le header de l'agenda ne doit pas hériter
+   des grandes marges du header principal */
+.travel-agenda .ta-heading {
+  padding: 0;
+  margin: 0 0 24px;
+  text-align: left;
+}
+
+/* Le nav des dates ne doit pas hériter
+   du comportement du menu latéral */
+.travel-agenda .ta-date-strip {
+  position: static;
+  top: auto;
+  align-self: stretch;
+  height: auto;
+  min-height: 0;
+  flex: none;
+  padding: 5px 3px 15px;
+  margin: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  white-space: normal;
+}
+
+/* Les dates restent des petites cases fixes */
+.travel-agenda .ta-date {
+  display: flex;
+  flex: 0 0 58px;
+  width: 58px;
+  min-width: 58px;
+  min-height: 76px;
+  height: auto;
+}
+
+/* Les sections internes ne doivent pas
+   récupérer les espacements du guide */
+.travel-agenda .ta-summary,
+.travel-agenda .ta-timeline {
+  margin: 0 0 22px;
+  padding: 0;
+}
+
+/* Évite que le contenu interne s'étire */
+.travel-agenda #travelAgendaRoot {
+  width: 100%;
+  min-width: 0;
+}
+
+.travel-agenda .ta-event {
+  width: 100%;
+  min-width: 0;
+}
+
+.travel-agenda .ta-event-card {
+  min-width: 0;
+}
+
+/* Navigation quotidienne */
+.travel-agenda .ta-day-nav {
+  position: static;
+  height: auto;
+  padding: 14px 0;
+}
+
+/* Sur mobile, on conserve des cases compactes */
+@media (max-width: 600px) {
+  .travel-agenda .ta-date {
+    flex: 0 0 54px;
+    width: 54px;
+    min-width: 54px;
   }
 }

@@ -1,4 +1,3 @@
-
 import { db } from "../firebase-config.js";
 
 import {
@@ -6,10 +5,7 @@ import {
   onSnapshot
 } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
 
-import {
-  ACTIVITIES,
-  CITIES
-} from "../data/activities.js";
+import { ACTIVITIES } from "../data/activities.js";
 
 const TRIP_START = "2027-02-18";
 const TRIP_END = "2027-03-10";
@@ -19,10 +15,8 @@ const root = document.getElementById("travelAgendaRoot");
 if (root) {
   let confirmedActivities = [];
   let selectedDate = TRIP_START;
-  let selectedCity = "Toutes";
 
   const dates = makeDates();
-  const cityOptions = CITIES.filter(city => city !== "Toutes");
 
   function makeDates() {
     const dates = [];
@@ -104,10 +98,7 @@ if (root) {
 
   function getDayActivities() {
     return confirmedActivities
-      .filter(activity =>
-        activity.date === selectedDate &&
-        (selectedCity === "Toutes" || activity.city === selectedCity)
-      )
+      .filter(activity => activity.date === selectedDate)
       .sort((a, b) =>
         (a.time || "99:99").localeCompare(b.time || "99:99")
       );
@@ -212,20 +203,21 @@ if (root) {
     const activities = getDayActivities();
     const stats = getDayStats(activities);
     const selectedIndex = dates.indexOf(selectedDate);
+    const dateStripScrollLeft =
+          root.querySelector(".ta-date-strip")?.scrollLeft ?? 0;
 
     root.innerHTML = `
-      <header class="ta-heading">
-        <div>
-          <p class="ta-eyebrow">六人の旅 · JAPON 2027</p>
-          <h2>Agenda du voyage</h2>
-          <p>18 février — 10 mars 2027</p>
-        </div>
+        <header class="ta-heading">
+          <div>
+            <p class="ta-eyebrow">六人の旅 · JAPON 2027</p>
+            <p class="ta-period">18 février — 10 mars 2027</p>
+          </div>
 
-        <div class="ta-confirmed-count">
-          <strong>${confirmedActivities.length}</strong>
-          <span>réservations confirmées</span>
-        </div>
-      </header>
+          <div class="ta-confirmed-count">
+            <strong>${confirmedActivities.length}</strong>
+            <span>réservations confirmées</span>
+          </div>
+        </header>
 
       <div class="ta-date-heading">
         <span>FÉVRIER — MARS 2027</span>
@@ -250,10 +242,6 @@ if (root) {
             day: "numeric",
             month: "long"
           })}</h3>
-          <button type="button" class="ta-back-today"
-            data-action="start">
-            Première journée du voyage
-          </button>
         </div>
 
         <button
@@ -262,19 +250,6 @@ if (root) {
           ${selectedIndex === dates.length - 1 ? "disabled" : ""}
           aria-label="Jour suivant"
         >→</button>
-      </div>
-
-      <div class="ta-city-filter">
-        <label for="ta-city-select">Filtrer par ville</label>
-        <select id="ta-city-select" data-city-filter>
-          <option value="Toutes">Toutes les villes</option>
-          ${cityOptions.map(city => `
-            <option value="${escapeHTML(city)}"
-              ${selectedCity === city ? "selected" : ""}>
-              ${escapeHTML(city)}
-            </option>
-          `).join("")}
-        </select>
       </div>
 
       <section class="ta-summary" aria-label="Résumé de la journée">
@@ -320,11 +295,6 @@ if (root) {
                 Aucune réservation confirmée pour cette date.
                 Vous pourrez organiser le reste de la journée sur place.
               </p>
-              ${selectedCity !== "Toutes"
-                ? `<button type="button" data-action="all-cities">
-                    Afficher toutes les villes
-                  </button>`
-                : ""}
             </div>
           `
         }
@@ -336,6 +306,11 @@ if (root) {
         Les réservations sont actualisées en temps réel.
       </footer>
     `;
+    const newDateStrip = root.querySelector(".ta-date-strip");
+
+if (newDateStrip) {
+  newDateStrip.scrollLeft = dateStripScrollLeft;
+}
   }
 
   root.addEventListener("click", event => {
@@ -361,22 +336,7 @@ if (root) {
       selectedDate = dates[index + 1];
     }
 
-    if (action === "start") {
-      selectedDate = TRIP_START;
-    }
-
-    if (action === "all-cities") {
-      selectedCity = "Toutes";
-    }
-
     render();
-  });
-
-  root.addEventListener("change", event => {
-    if (event.target.matches("[data-city-filter]")) {
-      selectedCity = event.target.value;
-      render();
-    }
   });
 
   onSnapshot(
